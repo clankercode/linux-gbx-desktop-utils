@@ -107,12 +107,12 @@ public static class GbxInspector
             thumbnail = null;
         }
 
-        var embedded = EmbeddedRows(map);
+        var embedded = ReadEmbedded(map);
         return new GbxDocument
         {
             FilePath = path,
             ThumbnailPng = thumbnail,
-            Summary = Summary(path, bytes.Length, layout, map, node, embedded.Count),
+            Summary = Summary(path, bytes.Length, layout, map, node, embedded.EntryCount),
             Container = Container(layout, containerError),
             HeaderXml = PrettyXml(HeaderXml(map, node)),
             BodyBanner = JoinBanner(banner, bodyException),
@@ -121,7 +121,7 @@ public static class GbxInspector
             Embedded = new DocumentSection
             {
                 Title = "Embedded",
-                Rows = embedded,
+                Rows = embedded.Rows,
             },
         };
     }
@@ -333,18 +333,19 @@ public static class GbxInspector
         return text;
     }
 
-    private static List<DumpRow> EmbeddedRows(CGameCtnChallenge? map)
+    private readonly record struct EmbeddedListing(int EntryCount, List<DumpRow> Rows);
+
+    private static EmbeddedListing ReadEmbedded(CGameCtnChallenge? map)
     {
-        var rows = new List<DumpRow>();
         if (map?.EmbeddedZipData is not { Length: > 0 })
         {
-            rows.Add(new("entries", "0"));
-            return rows;
+            return new(0, [new DumpRow("entries", "0")]);
         }
 
         try
         {
             using var archive = map.OpenReadEmbeddedZipData();
+            var rows = new List<DumpRow>(archive.Entries.Count);
             foreach (var entry in archive.Entries)
             {
                 var ident = ItemIdent(entry);
@@ -353,18 +354,18 @@ public static class GbxInspector
                     : $"size={entry.Length.ToString(CultureInfo.InvariantCulture)} ident={ident}";
                 rows.Add(new(entry.FullName, value));
             }
+
+            if (rows.Count == 0)
+            {
+                rows.Add(new("entries", "0"));
+            }
+
+            return new(archive.Entries.Count, rows);
         }
         catch (Exception ex)
         {
-            rows.Add(new("error", ex.GetType().Name + ": " + ex.Message));
+            return new(0, [new DumpRow("error", ex.GetType().Name + ": " + ex.Message)]);
         }
-
-        if (rows.Count == 0)
-        {
-            rows.Add(new("entries", "0"));
-        }
-
-        return rows;
     }
 
     private static string? ItemIdent(ZipArchiveEntry entry)

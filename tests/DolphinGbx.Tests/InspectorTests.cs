@@ -24,6 +24,15 @@ public class InspectorTests
         var size = IndependentThumbnailChunkSize(File.ReadAllBytes(path));
         Assert.Contains("0x03043007", text, StringComparison.Ordinal);
         Assert.Contains($"size={size}", text, StringComparison.Ordinal);
+        var embeddedEntries = 0;
+        if (map.EmbeddedZipData is { Length: > 0 })
+        {
+            using var archive = map.OpenReadEmbeddedZipData();
+            embeddedEntries = archive.Entries.Count;
+        }
+
+        Assert.Equal(0, embeddedEntries);
+        Assert.Contains($"embedded count: {embeddedEntries}", text, StringComparison.Ordinal);
         var passwordPresence = string.IsNullOrEmpty(map.Password) ? "absent" : "present";
         Assert.Contains($"password: {passwordPresence}", text, StringComparison.Ordinal);
         Assert.Contains("hashed password: ", text, StringComparison.Ordinal);
