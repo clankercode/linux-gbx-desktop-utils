@@ -1,0 +1,8 @@
+bin/
+obj/
+artifacts/
+preview_*.png
+*.user
+.vs/
+.idea/
+.worktrees/

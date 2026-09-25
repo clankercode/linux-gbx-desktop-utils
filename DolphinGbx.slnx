@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DolphinGbx.Core/DolphinGbx.Core.csproj" />
+    <Project Path="src/GbxInfo/GbxInfo.csproj" />
+    <Project Path="src/GbxThumbnailer/GbxThumbnailer.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DolphinGbx.Tests/DolphinGbx.Tests.csproj" />
+  </Folder>
+</Solution>

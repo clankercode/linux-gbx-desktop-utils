@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>gbx-thumbnailer</AssemblyName>
+    <RootNamespace>DolphinGbx.Thumbnailer</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Publish-only: ordinary builds stay framework-dependent so tests can launch the apphost. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <PublishReadyToRun>true</PublishReadyToRun>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../DolphinGbx.Core/DolphinGbx.Core.csproj" />
+  </ItemGroup>
+
+</Project>

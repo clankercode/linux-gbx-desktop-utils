@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=gbx-thumbnailer
+Exec=gbx-thumbnailer %i %o %s
+MimeType=application/x-gbx-map;

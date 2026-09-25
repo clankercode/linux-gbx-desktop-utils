@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-gbx">
+    <comment>GameBox file</comment>
+    <magic priority="50">
+      <match type="string" value="GBX" offset="0"/>
+    </magic>
+    <glob pattern="*.gbx"/>
+    <glob pattern="*.Gbx"/>
+  </mime-type>
+  <mime-type type="application/x-gbx-map">
+    <comment>TrackMania map</comment>
+    <sub-class-of type="application/x-gbx"/>
+    <glob pattern="*.Map.Gbx" weight="60"/>
+    <glob pattern="*.map.gbx" weight="60"/>
+  </mime-type>
+</mime-info>

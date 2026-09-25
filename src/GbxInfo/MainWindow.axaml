@@ -1,0 +1,78 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DolphinGbx.Info"
+        xmlns:dump="using:DolphinGbx.Core.Dump"
+        x:Class="DolphinGbx.Info.MainWindow"
+        x:DataType="vm:DocumentViewModel"
+        Title="GBX Info"
+        Width="1100"
+        Height="760"
+        MinWidth="720"
+        MinHeight="480"
+        Background="#121614">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Background="#1C2420" Padding="14,10">
+      <Grid ColumnDefinitions="*,280" ColumnSpacing="12">
+        <TextBlock Text="{Binding FilePath}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="#E7F0EA" />
+        <TextBox x:Name="FilterBox" Grid.Column="1" Watermark="Filter" Text="{Binding Filter, Mode=TwoWay}" />
+      </Grid>
+    </Border>
+    <Border DockPanel.Dock="Bottom" Background="#1C2420" Padding="14,8">
+      <Button x:Name="CopyAsTextButton" Content="Copy as text" HorizontalAlignment="Left" Click="OnCopyAsText" />
+    </Border>
+    <TabControl Margin="8">
+      <TabItem Header="Summary">
+        <Grid ColumnDefinitions="280,*">
+          <Border Margin="8" Background="#0C100E" Padding="8">
+            <Image x:Name="SummaryThumbnail" Stretch="Uniform" />
+          </Border>
+          <ListBox Grid.Column="1" ItemsSource="{Binding SummaryRows}" Background="Transparent" BorderThickness="0">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="dump:DumpRow">
+                <Grid ColumnDefinitions="180,*">
+                  <TextBlock Text="{Binding Key}" Foreground="#8FBF9A" />
+                  <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" Foreground="#E7F0EA" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </TabItem>
+      <TabItem Header="Container">
+        <ListBox ItemsSource="{Binding ContainerRows}" Background="Transparent" BorderThickness="0">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="dump:DumpRow">
+              <TextBlock Text="{Binding Text}" Foreground="#E7F0EA" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </TabItem>
+      <TabItem Header="Header XML">
+        <TextBox Text="{Binding HeaderXmlText}" IsReadOnly="True" AcceptsReturn="True" FontFamily="monospace" Background="#0C100E" />
+      </TabItem>
+      <TabItem Header="Body tree">
+        <TreeView x:Name="BodyTree" ItemsSource="{Binding BodyRoots}">
+          <TreeView.Styles>
+            <Style Selector="TreeViewItem" x:DataType="vm:BodyNodeViewModel">
+              <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            </Style>
+          </TreeView.Styles>
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:BodyNodeViewModel">
+              <TextBlock Text="{Binding Text}" Foreground="#E7F0EA" />
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+      </TabItem>
+      <TabItem Header="Embedded">
+        <ListBox ItemsSource="{Binding EmbeddedRows}" Background="Transparent" BorderThickness="0">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="dump:DumpRow">
+              <TextBlock Text="{Binding Text}" Foreground="#E7F0EA" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=GBX Info
+Comment=Inspect a GameBox file
+Exec=gbx-info %f
+MimeType=application/x-gbx;application/x-gbx-map;
+Terminal=false
+Categories=Utility;
+StartupNotify=true
