@@ -44,6 +44,7 @@ install: publish
     update-mime-database "$HOME/.local/share/mime"
     update-desktop-database "$HOME/.local/share/applications"
     xdg-mime default gbx-info.desktop application/x-gbx-map
+    @echo "note: this build carries the build host's glibc. Use 'just install-portable' for a binary that runs on older distributions."
 
 # Install the container-built portable binaries instead of the host-built ones.
 install-portable: publish-portable
