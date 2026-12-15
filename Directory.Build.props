@@ -15,8 +15,14 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <InvariantGlobalization>true</InvariantGlobalization>
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>Max Kaye (XertroV) + AI</Authors>
-    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <!--
+      Multi-licensed: public domain (Unlicense / CC0-1.0) or GPL-3.0-or-later.
+      The GPL option exists because gbx-info links GBX.NET.LZO, which is GPL-3.0-or-later.
+      Set WithLzo=false to build a GPL-free gbx-info (body decompression is then unavailable).
+    -->
+    <PackageLicenseExpression>GPL-3.0-or-later OR Unlicense OR CC0-1.0</PackageLicenseExpression>
+    <WithLzo Condition="'$(WithLzo)' == ''">true</WithLzo>
   </PropertyGroup>
 </Project>

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later OR Unlicense OR CC0-1.0
 namespace DolphinGbx.Core.Dump;
 
 public sealed record DumpRow(string Key, string Value)

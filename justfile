@@ -16,6 +16,11 @@ publish:
     flock --close /tmp/dolphin-gbx.build.lock dotnet publish src/GbxThumbnailer/GbxThumbnailer.csproj -m:2 -c Release -r linux-x64 -o artifacts/gbx-thumbnailer
     flock --close /tmp/dolphin-gbx.build.lock dotnet publish src/GbxInfo/GbxInfo.csproj -m:2 -c Release -r linux-x64 -o artifacts/gbx-info
 
+# GPL-free gbx-info: no GBX.NET.LZO, so the binary links no GPL code. Gbx bodies are then
+# reported as "body was not decompressed" instead of being inflated.
+publish-nolzo:
+    flock --close /tmp/dolphin-gbx.build.lock dotnet publish src/GbxInfo/GbxInfo.csproj -m:2 -c Release -r linux-x64 -p:WithLzo=false -o artifacts/gbx-info-nolzo
+
 install: publish
     install -Dm755 artifacts/gbx-thumbnailer/gbx-thumbnailer "$HOME/.local/bin/gbx-thumbnailer"
     install -Dm755 artifacts/gbx-info/gbx-info "$HOME/.local/bin/gbx-info"

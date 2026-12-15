@@ -1,8 +1,11 @@
+// SPDX-License-Identifier: GPL-3.0-or-later OR Unlicense OR CC0-1.0
 using Avalonia;
 using DolphinGbx.Core.Dump;
 using GBX.NET;
-using GBX.NET.LZO;
 using GBX.NET.ZLib;
+#if WITHLZO
+using GBX.NET.LZO;
+#endif
 
 namespace DolphinGbx.Info;
 
@@ -13,7 +16,9 @@ public static class Program
     {
         try
         {
+#if WITHLZO
             Gbx.LZO ??= new Lzo();
+#endif
             Gbx.ZLib = new ZLib();
             if (args.Length >= 1 && args[0] == "--text")
             {

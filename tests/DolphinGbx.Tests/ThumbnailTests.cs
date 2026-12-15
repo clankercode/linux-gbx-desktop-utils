@@ -1,5 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later OR Unlicense OR CC0-1.0
 using DolphinGbx.Core.Thumbnail;
-using SixLabors.ImageSharp;
+using SkiaSharp;
 
 namespace DolphinGbx.Tests;
 
@@ -35,8 +36,8 @@ public class ThumbnailTests
             RunMagick(jpegPath, "-flip", "png:" + expectedPath);
             RunMagick(jpegPath, "png:" + unflippedPath, "");
 
-            using var expected = Image.Load(expectedPath);
-            using var actual = Image.Load(actualPath);
+            using var expected = SKBitmap.Decode(expectedPath);
+            using var actual = SKBitmap.Decode(actualPath);
             Assert.Equal(expected.Width, actual.Width);
             Assert.Equal(expected.Height, actual.Height);
             var flippedDistance = MagickNormalized(expectedPath, actualPath);
@@ -71,7 +72,7 @@ public class ThumbnailTests
         var jpeg = ThumbnailExtractor.TryGetStoredJpeg(map);
         Assert.NotNull(jpeg);
         var flipped = ThumbnailExtractor.EncodeFlippedPng(jpeg);
-        using var source = Image.Load(flipped);
+        using var source = SKBitmap.Decode(SKData.CreateCopy(flipped));
 
         var dir = Directory.CreateTempSubdirectory("dolphin-gbx-thumb");
         try
@@ -80,7 +81,7 @@ public class ThumbnailTests
             var (code, _, err) = Run(host, map, large, "4096");
             Assert.Equal(0, code);
             Assert.Equal("", err);
-            using (var image = Image.Load(large))
+            using (var image = SKBitmap.Decode(large))
             {
                 Assert.Equal(source.Width, image.Width);
                 Assert.Equal(source.Height, image.Height);
@@ -94,7 +95,7 @@ public class ThumbnailTests
             Assert.Equal(0, first.Code);
             Assert.Equal(0, second.Code);
             Assert.Equal(File.ReadAllBytes(small), File.ReadAllBytes(again));
-            using (var image = Image.Load(small))
+            using (var image = SKBitmap.Decode(small))
             {
                 Assert.True(image.Width <= 256 && image.Height <= 256);
                 Assert.True(image.Width < source.Width || image.Height < source.Height);

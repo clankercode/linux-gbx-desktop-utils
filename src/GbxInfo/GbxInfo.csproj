@@ -18,6 +18,14 @@
     <PublishTrimmed>false</PublishTrimmed>
   </PropertyGroup>
 
+  <!--
+    WithLzo=false drops GBX.NET.LZO (GPL-3.0-or-later) so the binary links no GPL code.
+    gbx-info then reports "body was not decompressed" instead of decompressing Gbx bodies.
+  -->
+  <PropertyGroup Condition="'$(WithLzo)' == 'true'">
+    <DefineConstants>$(DefineConstants);WITHLZO</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="../DolphinGbx.Core/DolphinGbx.Core.csproj" />
     <PackageReference Include="Avalonia" Version="11.3.22" />
@@ -25,9 +33,12 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.22" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.22" />
     <PackageReference Include="Avalonia.Diagnostics" Version="11.3.22" Condition="'$(Configuration)' == 'Debug'" />
+    <PackageReference Include="GBX.NET.ZLib" Version="[1.1.2]" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(WithLzo)' == 'true'">
     <PackageReference Include="GBX.NET.LZO" Version="[2.1.6]" />
     <PackageReference Include="NativeSharpLzo" Version="[0.3.5]" />
-    <PackageReference Include="GBX.NET.ZLib" Version="[1.1.2]" />
   </ItemGroup>
 
 </Project>

@@ -1,9 +1,8 @@
+// SPDX-License-Identifier: GPL-3.0-or-later OR Unlicense OR CC0-1.0
 using DolphinGbx.Core.Container;
 using GBX.NET;
 using GBX.NET.Engines.Game;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Png;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 
 namespace DolphinGbx.Core.Thumbnail;
 
@@ -99,21 +98,49 @@ public static class ThumbnailExtractor
     /// <summary>Vertically flips the stored JPEG and encodes PNG. Shrinks only when <paramref name="maxEdge"/> is smaller than the image.</summary>
     public static byte[] EncodeFlippedPng(ReadOnlySpan<byte> jpeg, int? maxEdge = null)
     {
-        using var image = Image.Load(jpeg);
-        image.Mutate(ctx => ctx.Flip(FlipMode.Vertical));
-        if (maxEdge is > 0 && (image.Width > maxEdge || image.Height > maxEdge))
+        using var decoded = SKBitmap.Decode(jpeg.ToArray());
+        if (decoded is null)
         {
-            image.Mutate(ctx => ctx.Resize(new ResizeOptions
-            {
-                Size = new Size(maxEdge.Value, maxEdge.Value),
-                Mode = ResizeMode.Max,
-                Sampler = KnownResamplers.Lanczos3,
-            }));
+            throw new InvalidDataException("stored thumbnail is not a decodable image");
         }
 
-        using var output = new MemoryStream();
-        image.Save(output, new PngEncoder());
-        return output.ToArray();
+        using var flipped = FlipVertical(decoded);
+        using var scaled = ResizeToFit(flipped, maxEdge);
+        using var image = SKImage.FromBitmap(scaled);
+        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+        return data.ToArray();
+    }
+
+    /// <summary>Mirrors the bitmap across its horizontal centre line.</summary>
+    private static SKBitmap FlipVertical(SKBitmap source)
+    {
+        var target = new SKBitmap(source.Info);
+        using var canvas = new SKCanvas(target);
+        // 1:1 copy: no sampling keeps the mirror pixel-exact.
+        canvas.Scale(1, -1, 0, source.Height / 2f);
+        canvas.DrawBitmap(source, 0, 0);
+        canvas.Flush();
+        return target;
+    }
+
+    /// <summary>Scales the bitmap down so it fits in <paramref name="maxEdge"/>. Never upscales.</summary>
+    private static SKBitmap ResizeToFit(SKBitmap source, int? maxEdge)
+    {
+        if (maxEdge is not > 0 || (source.Width <= maxEdge && source.Height <= maxEdge))
+        {
+            return source.Copy();
+        }
+
+        var scale = Math.Min((float)maxEdge.Value / source.Width, (float)maxEdge.Value / source.Height);
+        var width = Math.Max(1, (int)Math.Round(source.Width * scale));
+        var height = Math.Max(1, (int)Math.Round(source.Height * scale));
+
+        var target = new SKBitmap(width, height, source.ColorType, source.AlphaType);
+        using var canvas = new SKCanvas(target);
+        using var paint = new SKPaint { FilterQuality = SKFilterQuality.High, IsAntialias = true };
+        canvas.DrawBitmap(source, new SKRect(0, 0, source.Width, source.Height), new SKRect(0, 0, width, height), paint);
+        canvas.Flush();
+        return target;
     }
 
     private static byte[] SliceMarkers(ReadOnlySpan<byte> file)
