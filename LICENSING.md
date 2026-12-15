@@ -8,7 +8,8 @@ This project is **triple-licensed**. You may use it under any one of:
 | Public domain dedication | [`LICENSE-CC0-1.0`](LICENSE-CC0-1.0) | `CC0-1.0` |
 | GNU General Public License v3.0 or later | [`LICENSE-GPL-3.0-or-later`](LICENSE-GPL-3.0-or-later) | `GPL-3.0-or-later` |
 
-Every source file carries:
+`LICENSE` holds the Unlicense text on its own so that GitHub's license detector recognises
+it; the other two texts sit beside it. Every source file carries the full grant:
 
 ```text
 SPDX-License-Identifier: GPL-3.0-or-later OR Unlicense OR CC0-1.0
