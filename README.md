@@ -99,6 +99,41 @@ just clean
 
 Requirements: .NET 10 SDK, `just`, and ImageMagick's `magick`/`compare` for the test suite.
 
+### Portable binaries
+
+A self-contained build still links against the **build host's glibc and libstdc++**. Build
+on Ubuntu 26.04 and the binary demands `GLIBC_2.41`, which does not exist on Debian 12,
+Ubuntu 22.04, or RHEL. The container build pins an old toolchain instead:
+
+```sh
+just publish-portable   # Ubuntu 18.04 image -> GLIBC_2.27 baseline
+just install-portable   # build in the container and install the result
+just publish-musl       # musl build for Alpine
+```
+
+| Build | Baseline | Runs on |
+|---|---|---|
+| `publish-portable` | `GLIBC_2.27`, `GLIBCXX_3.4.22` | Ubuntu 18.04+, Debian 9+, RHEL 8+, Fedora, Arch |
+| `publish-musl` | musl 1.2 | Alpine 3.13+ and other musl distros (`apk add libstdc++ libgcc`) |
+| `publish` (host build) | whatever the host has | that host and newer |
+
+#### Why there is no fully static binary
+
+Three things stand in the way, and none of them is a configuration flag:
+
+1. **The .NET runtime.** `linux-musl-x64` publishes a *dynamically* linked binary
+   (`interpreter /lib/ld-musl-x86_64.so.1`), not a static one. NativeAOT removes the
+   runtime, but then…
+2. **Skia is C++.** `libSkiaSharp.so` needs the target's `libstdc++.so.6` and
+   `libgcc_s.so.1`. A static build would mean rebuilding Skia from source as a static
+   archive and linking it into the executable — a large project, not a flag.
+3. **Avalonia.** `gbx-info`'s window has no supported NativeAOT path, and it pulls in the
+   X11/Wayland client libraries.
+
+So the practical floor is: self-contained single file, built against the oldest glibc you
+care about. That covers every currently supported distribution except musl-based ones,
+which get their own build.
+
 ### Building without LZO
 
 `gbx-info` decompresses Gbx bodies with

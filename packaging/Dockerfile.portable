@@ -1,0 +1,44 @@
+# Portable build image for linux-gbx-desktop-utils.
+#
+# Purpose: produce self-contained binaries that run on old glibc systems.
+# The .NET runtime pack and the native Skia library are linked against the
+# toolchain of the build host, so building on a modern distro produces a
+# binary that dies with "GLIBC_2.4x not found" on older ones. Ubuntu 18.04
+# gives a GLIBC_2.27 / CXXABI_1.3.7 baseline, which covers Ubuntu 18.04+,
+# Debian 9+, and RHEL 7+ class targets.
+#
+#   docker build -t gbx-build:18.04 -f packaging/Dockerfile.portable .
+#   just publish-portable
+#
+# This is NOT a statically linked binary: the .NET runtime and libSkiaSharp
+# still resolve against the target's libc and libstdc++. See README for the
+# musl (Alpine) variant and the limits of a true static build.
+
+FROM ubuntu:18.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV DOTNET_ROOT=/opt/dotnet
+ENV DOTNET_CLI_HOME=/tmp/dotnet-home
+ENV NUGET_PACKAGES=/tmp/nuget-packages
+ENV PATH=$PATH:/opt/dotnet
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        libicu60 \
+        libssl1.1 \
+        libstdc++6 \
+        tar \
+        zlib1g \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh \
+    && chmod +x /tmp/dotnet-install.sh \
+    && /tmp/dotnet-install.sh --channel 10.0 --install-dir "$DOTNET_ROOT" --no-path \
+    && rm -f /tmp/dotnet-install.sh
+
+WORKDIR /src
+
+COPY packaging/publish-portable.sh /usr/local/bin/publish-portable
+RUN chmod +x /usr/local/bin/publish-portable

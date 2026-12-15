@@ -2,6 +2,10 @@
 
 ## [0.2.0] - 2026-12-16
 
+- Added `just publish-portable`: an Ubuntu 18.04 container build that yields binaries with a
+  GLIBC_2.27 / GLIBCXX_3.4.22 baseline, so they run on Ubuntu 18.04+, Debian 9+, RHEL 8+,
+  Fedora and Arch instead of only on the build host's glibc.
+- Added `just publish-musl` for Alpine and other musl distros, and `just install-portable`.
 - Replaced SixLabors.ImageSharp 3.1.12 with SkiaSharp 2.88.9 for thumbnail rendering.
   ImageSharp 3.1.12 carries known advisories (NU1902/NU1903) that failed the build, and its
   split license did not sit cleanly next to a public-domain dedication.

@@ -21,9 +21,34 @@ publish:
 publish-nolzo:
     flock --close /tmp/dolphin-gbx.build.lock dotnet publish src/GbxInfo/GbxInfo.csproj -m:2 -c Release -r linux-x64 -p:WithLzo=false -o artifacts/gbx-info-nolzo
 
+# Portable build: Ubuntu 18.04 container, so the binaries carry a GLIBC_2.27 / GLIBCXX_3.4.22
+# baseline and run on Ubuntu 18.04+, Debian 9+, RHEL 8+, Fedora, and Arch. Building on a modern
+# host instead would stamp the host's much newer glibc and the binary would die elsewhere.
+publish-portable:
+    docker build -t gbx-build:18.04 -f packaging/Dockerfile.portable .
+    mkdir -p artifacts/portable
+    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp/home -e DOTNET_CLI_HOME=/tmp/home -e NUGET_PACKAGES=/tmp/nuget -v "$PWD:/src" -v "$PWD/artifacts/portable:/out" gbx-build:18.04 /usr/local/bin/publish-portable
+
+# musl build for Alpine and other musl distros. libSkiaSharp is C++, so the target still needs
+# libstdc++ and libgcc (Alpine: apk add libstdc++ libgcc).
+publish-musl:
+    flock --close /tmp/dolphin-gbx.build.lock dotnet publish src/GbxThumbnailer/GbxThumbnailer.csproj -m:2 -c Release -r linux-musl-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o artifacts/gbx-thumbnailer-musl
+    flock --close /tmp/dolphin-gbx.build.lock dotnet publish src/GbxInfo/GbxInfo.csproj -m:2 -c Release -r linux-musl-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:PublishTrimmed=false -o artifacts/gbx-info-musl
+
 install: publish
     install -Dm755 artifacts/gbx-thumbnailer/gbx-thumbnailer "$HOME/.local/bin/gbx-thumbnailer"
     install -Dm755 artifacts/gbx-info/gbx-info "$HOME/.local/bin/gbx-info"
+    install -Dm644 packaging/gbx.xml "$HOME/.local/share/mime/packages/gbx.xml"
+    install -Dm644 packaging/gbx.thumbnailer "$HOME/.local/share/thumbnailers/gbx.thumbnailer"
+    install -Dm644 packaging/gbx-info.desktop "$HOME/.local/share/applications/gbx-info.desktop"
+    update-mime-database "$HOME/.local/share/mime"
+    update-desktop-database "$HOME/.local/share/applications"
+    xdg-mime default gbx-info.desktop application/x-gbx-map
+
+# Install the container-built portable binaries instead of the host-built ones.
+install-portable: publish-portable
+    install -Dm755 artifacts/portable/gbx-thumbnailer/gbx-thumbnailer "$HOME/.local/bin/gbx-thumbnailer"
+    install -Dm755 artifacts/portable/gbx-info/gbx-info "$HOME/.local/bin/gbx-info"
     install -Dm644 packaging/gbx.xml "$HOME/.local/share/mime/packages/gbx.xml"
     install -Dm644 packaging/gbx.thumbnailer "$HOME/.local/share/thumbnailers/gbx.thumbnailer"
     install -Dm644 packaging/gbx-info.desktop "$HOME/.local/share/applications/gbx-info.desktop"
